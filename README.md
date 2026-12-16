@@ -1,83 +1,113 @@
-# NADFLIX
+# NADFLIX Desktop
 
-# Arsitektur NADFLIX
+Aplikasi katalog film yang juga menampilkan platform tempat menontonnya menurut negara. NADFLIX Desktop dibuat dengan **Tauri 2** dan **React**, dan berperan sebagai *client*: data pengguna dan film diambil dari server API.
 
-## Gambaran
+> Praktikum Pemrograman Visual Desktop, Mata Kuliah Pemrograman Berbasis Platform
+>
+> **Nadhiya Auliyah Ramadhani** (240511160), Kelompok 3
+> S1 Teknik Informatika, Fakultas Teknik, Universitas Muhammadiyah Cirebon, 2026
+
+## Fitur
+
+- Daftar, pencarian, filter, dan detail film
+- Informasi platform tonton menurut negara
+- Trailer dan tautan eksternal dibuka di browser default
+- Bahasa Indonesia dan Inggris, tema gelap dan terang
+- Menu Admin untuk menambah, mengubah, dan menghapus film (khusus akun admin)
+- Token login disimpan di Windows Credential Manager (`localStorage` sebagai cadangan)
+- Pemberitahuan saat server tidak dapat dihubungi
+
+## Arsitektur
 
 ```
 NADFLIX Desktop ─┐
-NADFLIX Website ─┼── HTTPS API ── Express (services/api) ── MongoDB Atlas
-                 ┘
+                 ├── Express API (services/api) ── MongoDB Atlas
+NADFLIX Website ─┘
 ```
 
-- **Desktop** dan **Website** hanyalah *client*. Tidak ada backend, `.env`, atau database di installer desktop.
-- Satu backend, satu database: semua pengguna melihat data yang sama. Tidak ada database lokal per PC.
-- Alamat server dikonfigurasi lewat `VITE_API_URL` (build-time, publik). Rahasia (`MONGO_URI`, `JWT_SECRET`, `TMDB_API_KEY`) hanya ada di environment server.
+Antarmuka berada di `packages/ui` dan dipakai bersama oleh desktop dan web. Fitur khusus desktop didaftarkan lewat `registerPlatform()`. Penjelasan lengkap ada di [docs/ARSITEKTUR.md](docs/ARSITEKTUR.md).
 
-## Monorepo Rush
+## Struktur Proyek
 
-| Paket | Folder | Peran |
+| Folder | Isi |
+|---|---|
+| `apps/desktop` | Aplikasi desktop (`src/`) dan inti Rust (`src-tauri/`) |
+| `apps/web` | Versi website |
+| `services/api` | Backend Express dan Mongoose |
+| `packages/ui` | Halaman dan komponen React |
+| `packages/shared` | Klien API, sesi/token, abstraksi platform |
+| `packages/types`, `packages/config` | Tipe TypeScript dan konfigurasi bersama |
+
+## Perintah Rust
+
+| Perintah | Fungsi |
+|---|---|
+| `token_get` | Membaca token login |
+| `token_set` | Menyimpan token login |
+| `token_clear` | Menghapus token saat logout |
+
+## Prasyarat
+
+- Windows 10/11
+- Node.js 20 atau lebih baru
+- Rust stable terbaru
+- Microsoft C++ Build Tools (workload *Desktop development with C++*)
+- Database MongoDB Atlas
+
+## Cara Menjalankan
+
+1. Pasang dependensi dari folder utama.
+   ```powershell
+   npm run install:all
+   ```
+2. Siapkan konfigurasi server, lalu isi `services/api/.env` dengan nilai milikmu (`MONGO_URI`, `JWT_SECRET`, dan lainnya). Jangan commit file ini.
+   ```powershell
+   copy services\api\.env.example services\api\.env
+   ```
+3. Buat `apps/desktop/.env.development` berisi:
+   ```
+   VITE_API_URL=http://localhost:5000
+   ```
+4. Jalankan pada dua terminal terpisah.
+   ```powershell
+   npm run dev:api        # terminal 1
+   npm run dev:desktop    # terminal 2
+   ```
+
+Kompilasi Rust pertama memerlukan waktu beberapa menit.
+
+## Membuat Installer
+
+Isi `apps/desktop/.env.production` dengan alamat server `https://`, lalu jalankan:
+
+```powershell
+npm run build:desktop
+```
+
+Konfigurasi proyek mendukung installer NSIS (`.exe`) dan MSI. Installer belum dibuat pada praktikum ini karena server belum memiliki alamat `https://`.
+
+## Kendala dan Penanganan
+
+| Kendala | Penyebab | Penanganan |
 |---|---|---|
-| `@nadflix/types` | `packages/types` | Tipe TypeScript kontrak API (`Movie`, `User`, `AuthResponse`, ...) |
-| `@nadflix/config` | `packages/config` | Factory Vite (`createViteConfig`), preset Tailwind, `tsconfig.base.json` |
-| `@nadflix/shared` | `packages/shared` | Klien API (axios + interceptor), sesi/token, abstraksi platform |
-| `@nadflix/ui` | `packages/ui` | Seluruh UI React (halaman, komponen, i18n, CSS, logo/ikon) |
-| `@nadflix/web` | `apps/web` | Cangkang website: `index.html` + `main.js` |
-| `@nadflix/desktop` | `apps/desktop` | Cangkang desktop + `src-tauri/` + skrip rilis |
-| `@nadflix/api` | `services/api` | Backend Express |
+| `Access is denied (os error 5)` pada `link.exe` atau `rustc.exe` | Diduga diblokir antivirus | Tambahkan pengecualian antivirus untuk folder proyek dan Rust |
+| `EBUSY` pada Vite | Vite memantau berkas terkunci di `src-tauri\target` | Kecualikan `src-tauri` dari pemantauan Vite |
+| *Could not reach the server* | API tidak terjangkau | Jalankan `npm run dev:api`, lalu klik *Try again* |
 
-Urutan dependensi: `types → shared → ui → (web, desktop)`; `config → (shared, ui, web, desktop)`; `api` berdiri sendiri.
+## Hasil Pengujian Manual
 
-Prinsip:
-
-- **UI satu sumber.** Web dan desktop memuat kode yang sama dari `@nadflix/ui`; perbedaan perilaku disuntikkan lewat `registerPlatform()` (desktop) dan `configureTokenStorage()`. Kode Tauri tidak ikut ter-bundle ke website.
-- **Backend mandiri.** `services/api` tidak bergantung pada paket workspace, sehingga bisa di-deploy dengan `npm install` biasa (Render) tanpa Rush.
-- **Konfigurasi tidak bertabrakan.** Vite/Tailwind dipusatkan di `@nadflix/config`; tiap app hanya punya `vite.config.js` 5 baris. `publicDir` menunjuk ke `packages/ui/public` (logo/ikon satu salinan).
-- **Dependensi tidak ganda.** Versi disatukan lewat `common-versions.json` dan `ensureConsistentVersions`. `react`/`react-dom` dideklarasikan juga di app karena `@vitejs/plugin-react` me-resolve-nya dari folder app (satu salinan di store pnpm).
-- Rush memakai pnpm 9.15.9 (`rush.json`), lockfile di `common/config/rush/pnpm-lock.yaml` (wajib di-commit).
-
-Perintah Rush yang dipakai: `install` (lockfile beku, untuk CI/PC baru), `update` (setelah mengubah `package.json`), `build`, `test` (perintah kustom di `command-line.json`).
-
-## Alur permintaan
-
-1. Client memanggil `API_BASE` (`VITE_API_URL` + `/api`).
-2. `@nadflix/shared` menambahkan `Authorization: Bearer <token>`, menerapkan timeout 20 detik, dan mengklasifikasi kegagalan: *offline*, *server tidak terjangkau*, *maintenance (503)*, atau 401.
-3. `ConnectionBanner` menampilkan status + tombol **Coba Lagi** (cek `GET /api/health`); 401 mengembalikan pengguna ke login.
-4. Backend: Helmet → CORS (allow-list termasuk origin Tauri) → maintenance → rate limit → route → error handler.
-
-### Endpoint
-
-`GET /api/health`, `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `GET /api/movies` (+ `/meta/filters`, `/meta/providers`), `GET /api/movies/:id`, `POST|PUT|DELETE /api/movies[/:id]` (admin). Kontrak tidak diubah dari versi sebelumnya; `/api/health` hanya bertambah field `apiVersion`.
-
-## Keamanan
-
-| Aspek | Penerapan |
+| Skenario | Hasil |
 |---|---|
-| Password | bcrypt (cost 10); panjang 6–72 byte divalidasi |
-| JWT | HS256 dikunci saat sign **dan** verify; masa berlaku 7 hari (`JWT_EXPIRES_IN`); role dibaca dari database tiap request, bukan dari token |
-| Role/admin | `protect` + `admin` di backend untuk POST/PUT/DELETE film; menu admin di UI hanyalah kenyamanan |
-| ADMIN_EMAIL | Hanya membuat admin **pertama** (saat belum ada admin). Setelah itu tidak berlaku. `ADMIN_BOOTSTRAP=false` mematikannya; admin lain via `npm run make-admin` |
-| Validasi input | Tipe/format/panjang di auth; whitelist field + validasi di film; parameter query dipaksa string (anti injeksi operator MongoDB) |
-| Login | Rate limit 30 percobaan / 15 menit per IP; pesan sama + hash pembanding agar tidak membocorkan email terdaftar |
-| Transport | Build desktop production menolak `VITE_API_URL` non-HTTPS atau placeholder |
-| CORS | Allow-list: `http://tauri.localhost`, `https://tauri.localhost`, `tauri://localhost`, dev, dan `CLIENT_URL` |
-| CSP Tauri | `script-src 'self'`; `connect-src` hanya ke server pusat (disuntik otomatis dari `VITE_API_URL`) |
-| Rahasia | Tidak ada rahasia di frontend/installer; `.env` dan `*.key` di `.gitignore`; kunci privat updater hanya sebagai GitHub Secret |
+| Menjalankan aplikasi | Sesuai |
+| Server tidak terjangkau | Sesuai |
+| Login dan logout | Sesuai |
+| Pencarian dan detail film | Sesuai |
+| Membuka trailer | Sesuai |
+| Ganti bahasa dan tema | Sesuai |
+| Buka ulang setelah login | Sesuai |
 
-### Penyimpanan token (evaluasi)
+## Referensi
 
-| Opsi | Penilaian |
-|---|---|
-| `localStorage` (web) | Dipakai di web. Tersimpan sebagai teks di profil browser |
-| `localStorage` di WebView2 (sebelumnya di desktop) | Teks biasa di `%LOCALAPPDATA%\com.nadflix.desktop` |
-| `tauri-plugin-store` | Berkas JSON biasa; hanya memindahkan masalah, tidak terenkripsi |
-| **Keyring OS (dipilih untuk desktop)** | Windows Credential Manager lewat crate `keyring`. Token dilindungi akun Windows dan tidak ada di profil WebView2 |
-
-Implementasi: perintah Rust `token_get/token_set/token_clear` (`src-tauri/src/token.rs`) + `createKeyringStorage()` di `@nadflix/shared`. Bila keyring tidak tersedia, jatuh ke `localStorage` agar login tetap berfungsi; token lama dimigrasikan sekali lalu dihapus; logout menghapus di kedua tempat.
-
-Batas yang jujur: bila ada XSS di WebView, skrip jahat masih bisa memanggil perintah token. CSP ketat (`script-src 'self'`) dan tidak ada konten remote adalah lapisan pertahanannya.
-
-## Pembaruan
-
-- **Backend**: deploy ulang server; client lama tetap jalan selama kontrak API kompatibel (`apiVersion` di `/api/health`).
-- **Desktop**: Tauri Updater dengan tanda tangan digital, manifest `latest.json` di GitHub Releases. Aktif hanya pada build yang diberi kunci penandatangan. UI menampilkan versi dan tombol periksa pembaruan di footer.
+- [React](https://react.dev/)
+- [Tauri: Calling Rust from the frontend](https://v2.tauri.app/de/develop/calling-rust/)
+- [Tauri 2.0 stable release](https://v2.tauri.app/blog/tauri-20/)
