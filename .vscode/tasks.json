@@ -1,0 +1,11 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Rush: install", "type": "shell", "command": "npm run install:all", "problemMatcher": [] },
+    { "label": "Rush: build", "type": "shell", "command": "npm run build", "problemMatcher": [] },
+    { "label": "Rush: test", "type": "shell", "command": "npm run test", "problemMatcher": [] },
+    { "label": "API (dev)", "type": "shell", "command": "npm run dev:api", "isBackground": true, "problemMatcher": [] },
+    { "label": "Web (dev)", "type": "shell", "command": "npm run dev:web", "isBackground": true, "problemMatcher": [] },
+    { "label": "Desktop (dev)", "type": "shell", "command": "npm run dev:desktop", "isBackground": true, "problemMatcher": [] }
+  ]
+}

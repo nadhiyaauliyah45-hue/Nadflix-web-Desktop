@@ -1,0 +1,22 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/rush/v5/rush.schema.json",
+  "rushVersion": "5.182.1",
+  "pnpmVersion": "9.15.9",
+  "nodeSupportedVersionRange": ">=20.0.0 <25.0.0",
+  "ensureConsistentVersions": true,
+  "projectFolderMinDepth": 2,
+  "projectFolderMaxDepth": 2,
+  "gitPolicy": {},
+  "repository": {
+    "defaultBranch": "main"
+  },
+  "projects": [
+    { "packageName": "@nadflix/types", "projectFolder": "packages/types" },
+    { "packageName": "@nadflix/config", "projectFolder": "packages/config" },
+    { "packageName": "@nadflix/shared", "projectFolder": "packages/shared" },
+    { "packageName": "@nadflix/ui", "projectFolder": "packages/ui" },
+    { "packageName": "@nadflix/web", "projectFolder": "apps/web" },
+    { "packageName": "@nadflix/desktop", "projectFolder": "apps/desktop" },
+    { "packageName": "@nadflix/api", "projectFolder": "services/api" }
+  ]
+}

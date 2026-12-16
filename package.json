@@ -1,0 +1,19 @@
+{
+  "name": "nadflix",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NADFLIX monorepo (Rush): web, desktop (Tauri 2), dan API terpusat",
+  "scripts": {
+    "install:all": "node common/scripts/install-run-rush.js install",
+    "update:deps": "node common/scripts/install-run-rush.js update",
+    "build": "node common/scripts/install-run-rush.js build",
+    "rebuild": "node common/scripts/install-run-rush.js rebuild",
+    "test": "node common/scripts/install-run-rush.js test",
+    "dev:api": "npm --prefix services/api run dev",
+    "dev:web": "npm --prefix apps/web run dev",
+    "dev:desktop": "npm --prefix apps/desktop run desktop:dev",
+    "build:desktop": "npm --prefix apps/desktop run desktop:build",
+    "seed:200": "npm --prefix services/api run seed:200",
+    "make-admin": "npm --prefix services/api run make-admin --"
+  }
+}

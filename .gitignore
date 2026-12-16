@@ -1,0 +1,38 @@
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build
+dist/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Kunci penandatangan auto-update Tauri (JANGAN di-commit)
+*.key
+
+# Rush / monorepo
+common/temp/
+common/deploy/
+*.tsbuildinfo
+
+# Tauri / Rust
+target/
+apps/desktop/src-tauri/gen/
+
+# Berkas rilis yang dibuat CI
+release/
+
+.rush/

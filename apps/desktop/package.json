@@ -1,0 +1,32 @@
+{
+  "name": "@nadflix/desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NADFLIX Desktop untuk Windows (Tauri 2 + React + Vite). Hanya client: semua data dari API terpusat.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "tauri": "tauri",
+    "desktop:dev": "node scripts/tauri-run.mjs dev",
+    "desktop:build": "node scripts/tauri-run.mjs build",
+    "version:set": "node scripts/set-version.mjs",
+    "release:manifest": "node scripts/make-latest-json.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@nadflix/shared": "workspace:*",
+    "@nadflix/ui": "workspace:*",
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-opener": "^2.7.3",
+    "@tauri-apps/plugin-process": "^2.4.0",
+    "@tauri-apps/plugin-updater": "^2.14.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@nadflix/config": "workspace:*",
+    "@tauri-apps/cli": "^2.13.1",
+    "vite": "^5.4.0"
+  }
+}

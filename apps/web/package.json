@@ -1,0 +1,21 @@
+{
+  "name": "@nadflix/web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Website NADFLIX (React + Vite)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@nadflix/ui": "workspace:*",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@nadflix/config": "workspace:*",
+    "vite": "^5.4.0"
+  }
+}

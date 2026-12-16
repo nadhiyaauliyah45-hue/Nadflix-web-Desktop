@@ -1,0 +1,25 @@
+# Blueprint Render.com untuk backend NADFLIX (server pusat).
+# Nilai rahasia diisi di dashboard Render (sync: false), bukan di file ini.
+services:
+  - type: web
+    name: nadflix-api
+    runtime: node
+    rootDir: services/api
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: TMDB_API_KEY
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: CLIENT_URL
+        sync: false
+      - key: MAINTENANCE_MODE
+        value: "false"

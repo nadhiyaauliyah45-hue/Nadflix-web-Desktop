@@ -1,0 +1,38 @@
+[package]
+name = "nadflix-desktop"
+version = "1.0.0"
+description = "NADFLIX Desktop"
+authors = ["NADFLIX"]
+edition = "2021"
+
+[lib]
+name = "nadflix_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+tauri-plugin-process = "2"
+tauri-plugin-updater = "2"
+serde_json = "1"
+
+# Penyimpanan token login di keyring sistem operasi
+# (Windows Credential Manager pada target utama aplikasi ini).
+[target.'cfg(windows)'.dependencies]
+keyring = { version = "3", features = ["windows-native"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3", features = ["apple-native"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+keyring = { version = "3", features = ["linux-native"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true
